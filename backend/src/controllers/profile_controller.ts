@@ -7,6 +7,12 @@ import {
 } from "../db/schema.js";
 import { eq, desc, count, and } from "drizzle-orm";
 import type { Request, Response } from "express";
+import { Redis } from "ioredis";
+import { createHash } from "node:crypto";
+import { cosineSimilarity, embedTexts } from "../ai/embeddingJudge.js";
+
+const wordTopicCache = new Redis(process.env.REDIS_URL!, { lazyConnect: true, maxRetriesPerRequest: 1 });
+wordTopicCache.on("error", () => {});
 
 export const getProfileRadar = async (
   req: Request,
@@ -194,5 +200,55 @@ export const getProfileInsights = async (
   } catch (error) {
     console.error("Failed to fetch profile insights", error);
     res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const getProfileGames = async (req: Request, res: Response): Promise<any> => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const rows = await db.select({ gameId: games.id, roomId: games.roomId, winnerId: games.winnerId, wordChain: games.wordChain, playedAt: games.playedAt, wordsContributed: gamePlayers.wordsContributed })
+      .from(gamePlayers).innerJoin(games, eq(gamePlayers.gameId, games.id))
+      .where(eq(gamePlayers.userId, userId)).orderBy(desc(games.playedAt));
+    return res.json({ games: rows.map((row) => ({ id: row.gameId, roomId: row.roomId, won: row.winnerId === userId, wordChain: row.wordChain ?? [], playedAt: row.playedAt, wordsContributed: row.wordsContributed ?? 0 })) });
+  } catch (error) {
+    console.error("Failed to fetch profile games", error);
+    return res.status(500).json({ error: "Could not load games" });
+  }
+};
+
+export const getProfileWords = async (req: Request, res: Response): Promise<any> => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const [history, anchors] = await Promise.all([
+      db.select({ wordTrail: gamePlayers.wordTrail }).from(gamePlayers).innerJoin(games, eq(gamePlayers.gameId, games.id)).where(eq(gamePlayers.userId, userId)).orderBy(desc(games.playedAt)),
+      db.select({ subject: topics.name, vector: topics.embeddingVector }).from(topicAnchors).innerJoin(topics, eq(topicAnchors.topicId, topics.id)).where(eq(topicAnchors.userId, userId)),
+    ]);
+    const words = history.flatMap((game) => game.wordTrail ?? []);
+    const unique = [...new Set(words)];
+    if (!anchors.length) return res.json({ words: words.map((word) => ({ word, topic: null })) });
+    const signature = createHash("sha256").update(JSON.stringify(anchors.map((a) => a.subject).sort())).digest("hex").slice(0, 16);
+    const labels = new Map<string, string>();
+    const missing: string[] = [];
+    const cacheKey = (word: string) => `profile:word-topic:${userId}:${signature}:${createHash("sha256").update(word).digest("hex")}`;
+    const cachedLabels = await Promise.all(unique.map((word) => wordTopicCache.get(cacheKey(word)).catch(() => null)));
+    unique.forEach((word, index) => { const cached = cachedLabels[index]; if (cached) labels.set(word, cached); else missing.push(word); });
+    for (let index = 0; index < missing.length; index += 40) {
+      const batch = missing.slice(index, index + 40);
+      try {
+        const vectors = await embedTexts(batch);
+        await Promise.all(batch.map(async (word, i) => {
+          const scores = anchors.filter((a) => a.vector?.length === vectors[i]?.length).map((a) => ({ subject: a.subject, score: cosineSimilarity(vectors[i]!, a.vector!) })).sort((a, b) => b.score - a.score);
+          const label = scores[0] && scores[0].score > 0.35 ? scores[0].subject : "Other";
+          labels.set(word, label);
+          await wordTopicCache.set(cacheKey(word), label, "EX", 30 * 86400).catch(() => {});
+        }));
+      } catch (error) { console.error("Could not classify profile words", error); }
+    }
+    return res.json({ words: words.map((word) => ({ word, topic: labels.get(word) ?? null })) });
+  } catch (error) {
+    console.error("Failed to fetch profile words", error);
+    return res.status(500).json({ error: "Could not load words" });
   }
 };

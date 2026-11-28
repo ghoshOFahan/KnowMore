@@ -628,3 +628,51 @@ h3 { font-weight: 600; }
 .km-focus-drawer .km-chat-form { flex: none; padding-top: 10px; border-top: 1px solid var(--color-line); }
 @media (max-width: 600px) { .km-focus-player { flex: 1 1 130px; min-width: 0; padding: 8px; } .km-focus-stage { min-height: 350px; } .km-focus-toolbar > div { width: 100%; } .km-focus-toolbar button { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .km-focus-word { animation: none; } }
+
+/* Profile: a compact identity with three focused views */
+.km-profile-v2 { max-width: 1050px; padding-top: 34px; padding-bottom: 60px; }
+.km-profile-v2-head { display: flex; align-items: center; gap: 20px; }
+.km-profile-v2-person { flex: 1; min-width: 0; }
+.km-profile-v2-person .km-kicker { margin: 0 0 4px; }
+.km-profile-v2-person h1 { margin: 0 0 8px; font: 500 clamp(38px, 5vw, 58px)/1 var(--font-display); overflow-wrap: anywhere; }
+.km-profile-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.km-profile-tags span { padding: 5px 10px; border-radius: 99px; background: var(--color-panel); color: var(--color-comment); font-size: 12px; }
+.km-profile-v2-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 16px; }
+.km-profile-v2-stats > div { padding: 16px 22px; min-width: 0; }
+.km-profile-v2-stats > div + div { border-left: 1px solid var(--color-line); }
+.km-profile-v2-stats small { display: block; color: var(--color-comment); font-size: 13px; }
+.km-profile-v2-stats strong { display: block; margin-top: 5px; font: 500 38px/1 var(--font-display); }
+.km-profile-v2-tabs { display: inline-flex; gap: 3px; margin: 24px 0 16px; padding: 4px; border-radius: 12px; background: var(--color-line); }
+.km-profile-v2-tabs button { border: 0; border-radius: 9px; padding: 9px 20px; color: var(--color-comment); background: transparent; font-weight: 600; }
+.km-profile-v2-tabs button[aria-selected="true"] { background: var(--color-panel); color: var(--color-fg); box-shadow: 0 2px 6px rgb(0 0 0 / 12%); }
+.km-profile-v2-panel { min-height: 180px; padding: clamp(20px, 3vw, 30px); background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 16px; }
+.km-profile-v2-map { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.km-profile-v2-chart { min-width: 0; }
+.km-profile-v2-topics { display: grid; align-content: center; gap: 15px; }
+.km-profile-v2-topics .km-kicker, .km-profile-v2-callout .km-kicker { margin: 0 0 3px; }
+.km-profile-v2-topic > div:first-child { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+.km-profile-v2-more { display: flex; align-items: center; gap: 5px; justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--color-fg); font-weight: 600; }
+.km-profile-v2-more .rotate { transform: rotate(180deg); }
+.km-profile-v2-callout { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: color-mix(in srgb, var(--color-purple) 20%, var(--color-bg)); }
+.km-profile-v2-callout strong { display: block; font: 500 30px/1.15 var(--font-display); }
+.km-profile-v2-callout small { display: block; margin-top: 4px; color: var(--color-comment); }
+.km-profile-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
+.km-profile-filters button { border: 0; border-radius: 99px; padding: 7px 14px; background: var(--color-bg); color: var(--color-comment); font-size: 14px; }
+.km-profile-filters button.active { background: var(--color-fg); color: var(--color-bg); }
+.km-profile-word-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.km-profile-word-chips > span { display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 12px; background: var(--color-bg); font: 600 24px/1.1 var(--font-display); overflow-wrap: anywhere; }
+.km-profile-word-chips small { color: var(--color-comment); font: 600 11px var(--font-sans); }
+.km-profile-note { margin: 22px 0 0; color: var(--color-comment); font-size: 12px; }
+.km-profile-v2-games details + details { border-top: 1px solid var(--color-line); }
+.km-profile-v2-games summary { display: flex; align-items: center; gap: 12px; padding: 16px 2px; list-style: none; cursor: pointer; }
+.km-profile-v2-games summary::-webkit-details-marker { display: none; }
+.km-profile-v2-games summary > span { flex: 1; }
+.km-profile-v2-games summary small { display: block; margin-top: 3px; color: var(--color-comment); }
+.km-profile-v2-games summary .won { color: var(--color-green); }
+.km-profile-v2-games summary .lost { color: var(--color-red); }
+.km-profile-v2-games details[open] summary svg { transform: rotate(180deg); }
+.km-profile-game-trail { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 2px 16px; }
+.km-profile-game-trail span { display: inline-flex; align-items: center; gap: 7px; }
+.km-profile-game-trail span b { padding: 5px 10px; border-radius: 8px; background: var(--color-bg); font: 600 19px var(--font-display); overflow-wrap: anywhere; }
+.km-profile-game-trail i { color: var(--color-comment); font-style: normal; }
+@media (max-width: 620px) { .km-profile-v2 { padding-top: 22px; } .km-profile-v2-head { gap: 12px; flex-wrap: wrap; } .km-profile-v2-person { flex: 1 1 calc(100% - 100px); } .km-profile-share { width: 100%; justify-content: center; } .km-profile-v2-stats > div { padding: 12px 9px; } .km-profile-v2-stats strong { font-size: 29px; } .km-profile-v2-stats small { font-size: 11px; } .km-profile-v2-tabs { display: flex; } .km-profile-v2-tabs button { flex: 1; padding-inline: 10px; } .km-profile-v2-map { grid-template-columns: 1fr; gap: 0; } .km-profile-v2-callout .km-button-gold { width: 100%; justify-content: center; } }

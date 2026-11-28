@@ -5,6 +5,8 @@ import {
   getProfileRadar,
   getProfileStats,
   getProfileInsights,
+  getProfileGames,
+  getProfileWords,
 } from "../controllers/profile_controller.js";
 import { requireAuth } from "../middleware/authenticate.js";
 import { db } from "../db/db.js";
@@ -23,6 +25,8 @@ router.post("/onboarding", requireAuth, insertData);
 router.get("/profile/radar", requireAuth, getProfileRadar);
 router.get("/profile/stats", requireAuth, getProfileStats);
 router.get("/profile/insights", requireAuth, getProfileInsights);
+router.get("/profile/games", requireAuth, getProfileGames);
+router.get("/profile/words", requireAuth, getProfileWords);
 router.post("/profile/anchors/replace", requireAuth, replaceAnchor);
 router.get("/connections", requireAuth, connections);
 router.post("/safety/report", requireAuth, (req, res) => safetyAction(req, res, "report"));
