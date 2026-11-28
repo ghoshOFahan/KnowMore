@@ -676,3 +676,50 @@ h3 { font-weight: 600; }
 .km-profile-game-trail span b { padding: 5px 10px; border-radius: 8px; background: var(--color-bg); font: 600 19px var(--font-display); overflow-wrap: anywhere; }
 .km-profile-game-trail i { color: var(--color-comment); font-style: normal; }
 @media (max-width: 620px) { .km-profile-v2 { padding-top: 22px; } .km-profile-v2-head { gap: 12px; flex-wrap: wrap; } .km-profile-v2-person { flex: 1 1 calc(100% - 100px); } .km-profile-share { width: 100%; justify-content: center; } .km-profile-v2-stats > div { padding: 12px 9px; } .km-profile-v2-stats strong { font-size: 29px; } .km-profile-v2-stats small { font-size: 11px; } .km-profile-v2-tabs { display: flex; } .km-profile-v2-tabs button { flex: 1; padding-inline: 10px; } .km-profile-v2-map { grid-template-columns: 1fr; gap: 0; } .km-profile-v2-callout .km-button-gold { width: 100%; justify-content: center; } }
+
+/* About: a little guide to the game */
+.km-about-v2 { max-width: 1220px; padding-top: clamp(40px, 7vw, 95px); padding-bottom: 90px; }
+.km-about-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(35px, 7vw, 100px); align-items: center; }
+.km-about-eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 20px; color: var(--color-comment); font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.km-about-eyebrow span { width: 9px; height: 9px; border-radius: 50%; background: var(--color-purple); }
+.km-about-hero h1 { max-width: 640px; margin: 0; font-size: clamp(56px, 7vw, 96px); line-height: .95; }
+.km-about-hero h1 em { font-style: normal; color: var(--color-purple); }
+.km-about-hero-copy > p:not(.km-about-eyebrow) { max-width: 43ch; margin: 24px 0 26px; color: var(--color-comment); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.65; }
+.km-about-scroll { display: inline-flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--color-purple); font-weight: 700; }
+.km-about-scroll svg { transition: transform .2s; }.km-about-scroll:hover svg { transform: translateX(5px); }
+.km-about-art { position: relative; min-height: 390px; padding: 22px 25px; overflow: hidden; border: 1px solid var(--color-line); border-radius: 24px; background: color-mix(in srgb, var(--color-purple) 11%, var(--color-panel)); }
+.km-about-art::before, .km-about-art::after { position: absolute; content: ""; border: 1px solid color-mix(in srgb, var(--color-purple) 20%, transparent); border-radius: 50%; pointer-events: none; }
+.km-about-art::before { width: 280px; height: 280px; top: 48px; left: calc(50% - 140px); }.km-about-art::after { width: 350px; height: 350px; top: 13px; left: calc(50% - 175px); }
+.km-about-art-top { display: flex; justify-content: space-between; align-items: center; color: var(--color-comment); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.km-about-art-chain { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: fit-content; margin: 18px auto 0; }
+.km-about-art-dot { width: 10px; height: 10px; background: var(--color-fg); border-radius: 50%; }
+.km-about-art-word { position: relative; min-width: 108px; padding: 7px 17px 9px; border-radius: 10px; color: #26254a; background: #ffe066; text-align: center; font: 700 27px/1 var(--font-display); box-shadow: 0 5px 13px rgb(30 30 70 / 10%); transform: rotate(-3deg); }
+.km-about-art-word::before { content: ""; position: absolute; width: 2px; height: 15px; left: calc(50% - 1px); bottom: 100%; background: var(--color-comment); opacity: .5; }
+.km-about-art-word + .km-about-art-word { margin-top: 15px; }.km-about-art-word:nth-child(odd) { background: #bdb5ff; transform: rotate(3deg); }
+.km-about-art > p { position: absolute; right: 25px; bottom: 13px; left: 25px; display: flex; justify-content: space-between; margin: 0; color: var(--color-comment); font-size: 12px; }.km-about-art > p span { color: var(--color-purple); font-size: 18px; }
+.km-about-how { margin-top: clamp(90px, 10vw, 150px); scroll-margin-top: 30px; }
+.km-about-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 26px; }
+.km-about-section-heading .km-kicker, .km-about-faq-heading .km-kicker, .km-about-map-copy .km-kicker, .km-about-cta .km-kicker { margin: 0 0 10px; }
+.km-about-section-heading h2, .km-about-faq h2, .km-about-map h2, .km-about-cta h2 { margin: 0; font-size: clamp(38px, 4vw, 55px); }
+.km-about-section-heading > p { max-width: 30ch; margin: 0; color: var(--color-comment); }
+.km-about-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.km-about-step { min-height: 230px; padding: 22px; border: 1px solid var(--color-line); border-radius: 18px; background: var(--color-panel); transition: transform .2s, border-color .2s; }
+.km-about-step:hover { transform: translateY(-4px); border-color: var(--color-purple); }
+.km-about-step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.km-about-step-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: var(--color-purple); background: color-mix(in srgb, var(--color-purple) 13%, var(--color-panel)); }
+.km-about-step:nth-child(even) .km-about-step-icon { color: #66520b; background: #fff1a8; }
+.km-about-step-number { color: var(--color-comment); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.km-about-step h3 { margin: 0 0 8px; font-size: 17px; }.km-about-step p { margin: 0; color: var(--color-comment); font-size: 14px; line-height: 1.6; }
+.km-about-map { display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: 35px; min-height: 340px; margin-top: 32px; padding: clamp(28px, 5vw, 55px); overflow: hidden; border-radius: 22px; background: color-mix(in srgb, var(--color-purple) 15%, var(--color-panel)); }
+.km-about-map-copy > p:not(.km-kicker) { max-width: 52ch; margin: 18px 0 20px; color: var(--color-comment); font-size: 16px; line-height: 1.7; }.km-about-map-copy > span { display: inline-block; font-weight: 700; font-size: 13px; }
+.km-about-map-art { position: relative; width: min(270px, 100%); aspect-ratio: 1; margin: 0 auto; }
+.km-about-orbit { position: absolute; inset: 13%; border: 1px solid color-mix(in srgb, var(--color-purple) 40%, transparent); border-radius: 50%; }.km-about-orbit-two { inset: 28%; }
+.km-about-orbit-center { position: absolute; inset: 41%; display: grid; place-items: center; border-radius: 50%; background: var(--color-purple); color: white; }
+.km-about-orbit-label { position: absolute; padding: 4px 10px; border-radius: 8px; background: var(--color-panel); font: 600 19px var(--font-display); box-shadow: 0 5px 15px rgb(20 20 50 / 8%); }.km-about-orbit-space { top: 2%; left: 40%; }.km-about-orbit-mind { right: 0; top: 60%; }.km-about-orbit-ocean { left: 0; top: 64%; }
+.km-about-orbit-point { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--color-purple); }.km-about-point-one { left: 25%; top: 24%; }.km-about-point-two { right: 18%; top: 39%; }.km-about-point-three { left: 47%; bottom: 13%; }
+.km-about-faq { display: grid; grid-template-columns: .8fr 1.2fr; gap: 55px; margin: clamp(90px, 10vw, 150px) 0; }.km-about-faq-heading > p:last-child { max-width: 30ch; color: var(--color-comment); }.km-about-faq-list article { display: flex; gap: 20px; padding: 19px 0; border-top: 1px solid var(--color-line); }.km-about-faq-list article > span { color: var(--color-purple); font-size: 12px; font-weight: 700; }.km-about-faq-list h3 { margin: 0 0 7px; font-size: 17px; }.km-about-faq-list p { max-width: 55ch; margin: 0; color: var(--color-comment); line-height: 1.65; }
+.km-about-cta { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: clamp(26px, 4vw, 45px); border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-panel); }.km-about-cta p:last-child { margin: 10px 0 0; color: var(--color-comment); }.km-about-cta .km-button-gold { min-height: 50px; padding-inline: 22px; }
+@media (max-width: 900px) { .km-about-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }.km-about-hero { gap: 30px; }.km-about-art { min-height: 370px; } }
+@media (max-width: 620px) { .km-about-v2 { padding-top: 35px; }.km-about-hero, .km-about-map, .km-about-faq { grid-template-columns: 1fr; }.km-about-hero h1 { font-size: clamp(58px, 14vw, 78px); }.km-about-art { min-height: 355px; }.km-about-how { margin-top: 80px; }.km-about-section-heading { align-items: start; flex-direction: column; gap: 12px; }.km-about-step { min-height: 205px; padding: 17px; }.km-about-step-top { margin-bottom: 20px; }.km-about-map { gap: 15px; }.km-about-map-art { width: 230px; }.km-about-faq { gap: 20px; margin: 80px 0; }.km-about-cta { align-items: stretch; flex-direction: column; }.km-about-cta .km-button-gold { width: 100%; } }
+@media (max-width: 370px) { .km-about-steps { grid-template-columns: 1fr; }.km-about-step { min-height: 0; }.km-about-step-top { margin-bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .km-about-step, .km-about-scroll svg { transition: none; } }
