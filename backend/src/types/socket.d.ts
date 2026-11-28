@@ -12,6 +12,7 @@ export interface ServerToClientEvents {
   gameStateUpdate: (game: GameState) => void;
   gameError: (error: string) => void;
   playerLeft: (data: { username: string; status: string }) => void;
+  playerConnection: (data: { username: string; connected: boolean }) => void;
   aiThinking: (data: { roomId: string; isThinking: boolean }) => void;
   gameEnded: (data: { gameState: GameState; commentary: string }) => void;
   aiRuled: (data: {

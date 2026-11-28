@@ -901,6 +901,7 @@ export function initSocket(httpServer: any, analyticsQueue: Queue) {
         if (!player) return socket.emit("gameError", "player not found");
 
         const previousSocketId = player.id;
+        const wasDisconnected = pendingTimeouts.has(previousSocketId);
         if (pendingTimeouts.has(player.id)) {
           clearTimeout(pendingTimeouts.get(player.id)!);
           pendingTimeouts.delete(player.id);
@@ -918,6 +919,7 @@ export function initSocket(httpServer: any, analyticsQueue: Queue) {
         await setGame(redis, roomId, gameState);
 
         socket.join(roomId);
+        if (wasDisconnected) socket.to(roomId).emit("playerConnection", { username: player.username, connected: true });
         await emitCurrentState(io, roomId, gameState);
         await sendChatHistory(socket, roomId);
         if (gameState.appeal && !appealTimers.has(roomId)) {
@@ -1000,7 +1002,7 @@ export function initSocket(httpServer: any, analyticsQueue: Queue) {
         const gameState = await getGame(redis, roomId);
         if (!gameState) return;
         const player = gameState.players.find((p) => p.clientId === clientId);
-        if (!player) return;
+        if (!player || player.id !== socket.id) return;
 
         if (pendingTimeouts.has(player.id)) {
           clearTimeout(pendingTimeouts.get(player.id)!);
@@ -1100,7 +1102,7 @@ export function initSocket(httpServer: any, analyticsQueue: Queue) {
     socket.on("disconnect", async () => {
       lastChatAt.delete(socket.id);
       try {
-        const GRACE_PERIOD = 45000;
+        const GRACE_PERIOD = 30000;
         const roomId = await getSocketRoom(socket.id, redis);
         if (!roomId) return;
         const gameState = await getGame(redis, roomId);
@@ -1111,6 +1113,7 @@ export function initSocket(httpServer: any, analyticsQueue: Queue) {
         );
         if (!disconnectedPlayer) return;
         const clientId = disconnectedPlayer.clientId;
+        if (gameState.status === "INGAME" || gameState.status === "LOBBY") socket.to(roomId).emit("playerConnection", { username: disconnectedPlayer.username, connected: false });
 
         if (gameState.status === "INGAME" && gameState.currentPlayerId === socket.id) {
           const timer = turnTimeouts.get(roomId);

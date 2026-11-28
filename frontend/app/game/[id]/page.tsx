@@ -43,6 +43,7 @@ export default function GameArena({ params }: GameArenaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const lastWordCountRef = useRef<number | null>(null);
+  const leavingRef = useRef(false);
 
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [input, setInput] = useState("");
@@ -163,6 +164,7 @@ export default function GameArena({ params }: GameArenaProps) {
     const handleChatHistory = (messages: RoomMessage[]) => setChatMessages(messages);
     const handleChatMessage = (message: RoomMessage) => setChatMessages((current) => [...current.slice(-49), message]);
     const handlePlayerLeft = ({ username, status }: { username: string; status: string }) => setDepartureNotice(status === "LOBBY" ? `${username} left the room.` : `${username} left the match.`);
+    const handlePlayerConnection = ({ username, connected }: { username: string; connected: boolean }) => setDepartureNotice(connected ? `${username} reconnected.` : `${username} disconnected. Waiting up to 30 seconds for them to return.`);
 
     socket.on("gameStateUpdate", handleGameState);
     socket.on("aiThinking", handleAiThinking);
@@ -172,6 +174,7 @@ export default function GameArena({ params }: GameArenaProps) {
     socket.on("chatHistory", handleChatHistory);
     socket.on("chatMessage", handleChatMessage);
     socket.on("playerLeft", handlePlayerLeft);
+    socket.on("playerConnection", handlePlayerConnection);
 
     return () => {
       socket.off("gameStateUpdate", handleGameState);
@@ -182,6 +185,7 @@ export default function GameArena({ params }: GameArenaProps) {
       socket.off("chatHistory", handleChatHistory);
       socket.off("chatMessage", handleChatMessage);
       socket.off("playerLeft", handlePlayerLeft);
+      socket.off("playerConnection", handlePlayerConnection);
     };
   }, [socket, soundOn]);
 
@@ -192,6 +196,42 @@ export default function GameArena({ params }: GameArenaProps) {
     if (socket.connected) reconnect();
     return () => { socket.off("connect", reconnect); };
   }, [roomId, socket, session?.user?.id, isPending]);
+
+  useEffect(() => {
+    if (!session?.user?.id || gameState?.status === "FINISHED") return;
+    const leaveForNavigation = () => {
+      leavingRef.current = true;
+      socket.emit("leaveRoom", { roomId, clientId: session.user.id });
+    };
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (leavingRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const onLink = (event: MouseEvent) => {
+      if (leavingRef.current || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+      if (!window.confirm("Leave this match? The other players will be notified.")) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      leaveForNavigation();
+    };
+    // A same-URL entry lets Back ask before the router leaves the active game.
+    if (!window.history.state?.knowmoreLeaveGuard) window.history.pushState({ ...window.history.state, knowmoreLeaveGuard: true }, "", window.location.href);
+    const onBack = (event: PopStateEvent) => {
+      if (leavingRef.current) return;
+      event.stopImmediatePropagation();
+      if (window.confirm("Leave this match? The other players will be notified.")) {
+        leaveForNavigation();
+        window.history.back();
+      } else window.history.pushState({ ...window.history.state, knowmoreLeaveGuard: true }, "", window.location.href);
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    document.addEventListener("click", onLink, true);
+    window.addEventListener("popstate", onBack, true);
+    return () => { window.removeEventListener("beforeunload", beforeUnload); document.removeEventListener("click", onLink, true); window.removeEventListener("popstate", onBack, true); };
+  }, [gameState?.status, roomId, session?.user?.id, socket]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -220,6 +260,7 @@ export default function GameArena({ params }: GameArenaProps) {
 
   const handleLeave = () => {
     if (!session?.user?.id) return;
+    leavingRef.current = true;
     socket.emit("leaveRoom", { roomId, clientId: session.user.id });
     router.push("/dashboard");
   };
@@ -267,7 +308,7 @@ export default function GameArena({ params }: GameArenaProps) {
   return (
     <ProtectedRoute>
       <div className="km-page">
-        <Navbar />
+        <Navbar beforeSignOut={() => { if (!session?.user?.id || gameState?.status === "FINISHED") return true; if (!window.confirm("Leave this match and sign out? The other players will be notified.")) return false; leavingRef.current = true; socket.emit("leaveRoom", { roomId, clientId: session.user.id }); return true; }} />
         <main className="km-content" style={{ paddingTop: 4 }}>
           {departureNotice && <p className="km-section-card" role="status">{departureNotice}</p>}
           <div className="km-game-top">

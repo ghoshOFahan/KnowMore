@@ -9,7 +9,7 @@ import { useState } from "react";
 
 const { useSession, signOut } = authClient;
 
-export default function Navbar() {
+export default function Navbar({ beforeSignOut }: { beforeSignOut?: () => boolean } = {}) {
   const { data: session, isPending } = useSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,7 +48,7 @@ export default function Navbar() {
           <CircleHelp size={15} /> How it works
         </Link>
         {!isPending && (authenticated ? (
-          <button className="km-nav-link" onClick={() => { setMenuOpen(false); void signOut(); }}>
+          <button className="km-nav-link" onClick={() => { if (beforeSignOut && !beforeSignOut()) return; setMenuOpen(false); void signOut(); }}>
             <LogOut size={15} /> Sign out
           </button>
         ) : (
